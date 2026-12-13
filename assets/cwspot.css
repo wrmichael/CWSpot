@@ -1,15 +1,48 @@
-:root{--bg:#faf6ec;--panel:#fffdf6;--ink:#2b2118;--muted:#7a6a58;--accent:#8a5a2b;--chip:#efe4cf;--on:#8a5a2b;--border:#e2d5bd}
-[data-theme=dark]{--bg:#171310;--panel:#221c16;--ink:#f0e6d6;--muted:#b3a28a;--accent:#d9a45b;--chip:#33291d;--on:#d9a45b;--border:#3d3225}
-*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:var(--bg);color:var(--ink)}
-header{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;border-bottom:2px solid var(--border)}
+/* CWSpot club themes: palette per club (name text only, no club logos),
+   each with light + dark. Flying Pigs farm theme is the default. */
+:root{--bg:#faf6ec;--panel:#fffdf6;--ink:#2b2118;--muted:#7a6a58;--accent:#8a5a2b;--chip:#efe4cf;--on:#8a5a2b;--on-ink:#fff;--border:#e2d5bd;--font:Georgia,serif}
+/* SKCC — navy & gold */
+[data-club=skcc]{--bg:#eef1f7;--panel:#ffffff;--ink:#16233c;--muted:#5a6a86;--accent:#1d3a6e;--chip:#dbe3f2;--on:#1d3a6e;--on-ink:#f5c542;--border:#bcc9e0;--font:Georgia,serif}
+/* Long Island CW Club — coastal teal */
+[data-club=licw]{--bg:#ecf6f5;--panel:#ffffff;--ink:#0f2e2c;--muted:#4f7370;--accent:#0e6e6a;--chip:#d2ebe8;--on:#0e6e6a;--on-ink:#fff;--border:#a9d3cf;--font:"Trebuchet MS",Verdana,sans-serif}
+/* CW Innovations — indigo/violet */
+[data-club=cwi]{--bg:#f1eefb;--panel:#ffffff;--ink:#241a45;--muted:#655a8f;--accent:#5b3df0;--chip:#e0d8fb;--on:#5b3df0;--on-ink:#fff;--border:#c2b5f2;--font:"Segoe UI",Helvetica,Arial,sans-serif}
+/* NAQCC — field green */
+[data-club=naqcc]{--bg:#eff5ea;--panel:#fdfefb;--ink:#1d2f18;--muted:#5c7052;--accent:#3d6b2f;--chip:#dcebd2;--on:#3d6b2f;--on-ink:#fff;--border:#b8d2a8;--font:Georgia,serif}
+/* FISTS — maroon */
+[data-club=fists]{--bg:#f9efec;--panel:#fffdfc;--ink:#381a16;--muted:#7d5a54;--accent:#8c2b1f;--chip:#f2dcd6;--on:#8c2b1f;--on-ink:#fff;--border:#e0b8ae;--font:Georgia,serif}
+/* QRP ARCI — rust orange */
+[data-club=qrp-arci]{--bg:#fbf2e7;--panel:#fffdf9;--ink:#38220f;--muted:#7d6248;--accent:#b45a12;--chip:#f6e0c8;--on:#b45a12;--on-ink:#fff;--border:#e8c69c;--font:"Trebuchet MS",Verdana,sans-serif}
+/* Generic CW — slate */
+[data-club=generic]{--bg:#f0f2f4;--panel:#ffffff;--ink:#1c242c;--muted:#5d6b78;--accent:#33566e;--chip:#dde5ec;--on:#33566e;--on-ink:#fff;--border:#b9c7d4;--font:Helvetica,Arial,sans-serif}
+/* dark variants */
+[data-theme=dark]{--bg:#171310;--panel:#221c16;--ink:#f0e6d6;--muted:#b3a28a;--accent:#d9a45b;--chip:#33291d;--on:#d9a45b;--on-ink:#241a0d;--border:#3d3225}
+[data-theme=dark][data-club=skcc]{--bg:#0d1526;--panel:#16233c;--ink:#e8eef9;--muted:#9db0d0;--accent:#f5c542;--chip:#22345a;--on:#f5c542;--on-ink:#16233c;--border:#31497a}
+[data-theme=dark][data-club=licw]{--bg:#0a1f1e;--panel:#12302e;--ink:#e2f2f0;--muted:#93bdb9;--accent:#3ec6bd;--chip:#1a423f;--on:#3ec6bd;--on-ink:#0a1f1e;--border:#265a56}
+[data-theme=dark][data-club=cwi]{--bg:#171233;--panel:#241a45;--ink:#ece7fd;--muted:#a99ad9;--accent:#9d85ff;--chip:#33255f;--on:#9d85ff;--on-ink:#171233;--border:#483a7d}
+[data-theme=dark][data-club=naqcc]{--bg:#12200f;--panel:#1d2f18;--ink:#e6f2de;--muted:#a3bf96;--accent:#8fce6e;--chip:#2a4522;--on:#8fce6e;--on-ink:#12200f;--border:#3d5f31}
+[data-theme=dark][data-club=fists]{--bg:#26100d;--panel:#381a16;--ink:#f7e8e4;--muted:#c49a92;--accent:#e88a76;--chip:#4d2620;--on:#e88a76;--on-ink:#26100d;--border:#66362d}
+[data-theme=dark][data-club=qrp-arci]{--bg:#271708;--panel:#38220f;--ink:#f9ecdc;--muted:#cda87f;--accent:#f09a3e;--chip:#4d3016;--on:#f09a3e;--on-ink:#271708;--border:#66431f}
+[data-theme=dark][data-club=generic]{--bg:#12181e;--panel:#1c242c;--ink:#e6edf3;--muted:#97a8b8;--accent:#7fb0d6;--chip:#28353f;--on:#7fb0d6;--on-ink:#12181e;--border:#3a4a58}
+
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;border-bottom:2px solid var(--border);flex-wrap:wrap}
 .logo{height:34px}h1{font-size:1.3rem;margin:0}.tag{color:var(--muted);font-style:italic}.spacer{flex:1}
+.club-mark{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 .35rem;border-radius:8px;background:var(--on);color:var(--on-ink);font-weight:bold;font-size:.8rem;letter-spacing:.03em}
+.club-select{display:flex;align-items:center;gap:.3rem;font-size:.9rem;color:var(--muted)}
+.club-select select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:.3rem}
 .controls{padding:.5rem .8rem;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-#search{flex:1;min-width:160px;padding:.35rem;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--ink)}
+#search{flex:1;min-width:160px;padding:.35rem;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:.25rem;width:100%}
 .chip{border:1px solid var(--border);background:var(--chip);color:var(--ink);border-radius:999px;padding:.15rem .55rem;cursor:pointer;font:inherit;font-size:.85rem}
-.chip.on{background:var(--on);color:#fff}
+.chip.on{background:var(--on);color:var(--on-ink)}
 .sliders{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;width:100%;font-size:.9rem}
 .hint{width:100%;margin:.1rem 0;color:var(--muted);font-size:.85rem}
+.club-settings{width:100%;border:1px solid var(--border);border-radius:8px;padding:.35rem .6rem;background:var(--panel)}
+.club-settings summary{cursor:pointer;font-size:.9rem;color:var(--accent)}
+.club-settings textarea{width:100%;margin-top:.35rem;padding:.4rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem;text-transform:uppercase}
+.club-settings textarea:disabled{opacity:.5}
+.toggle input:disabled+span{color:var(--muted)}
 #count{padding:.3rem .8rem;margin:0;color:var(--muted)}
 #list{list-style:none;margin:0;padding:0 .5rem}
 .spot{background:var(--panel);border:1px solid var(--border);border-radius:8px;margin:.35rem 0;padding:.4rem .6rem}
@@ -20,7 +53,7 @@ header{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;border-bott
 .hidden-text{letter-spacing:.3em;color:var(--muted)}
 .freq{font-weight:bold}.mode{color:var(--accent);font-weight:bold}
 .comment{color:var(--muted);font-size:.9rem;white-space:pre-wrap;word-break:break-word}
-.rest{font-size:.9rem;margin-top:.2rem}.fp-badge{background:var(--chip);border-radius:6px;padding:.05rem .4rem}
+.rest{font-size:.9rem;margin-top:.2rem}.fp-badge,.club-badge{background:var(--chip);border-radius:6px;padding:.05rem .4rem}
 .empty{padding:1rem;color:var(--muted)}
 footer{padding:.6rem .8rem;color:var(--muted);font-size:.85rem}
 footer a{color:var(--accent)}

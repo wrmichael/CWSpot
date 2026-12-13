@@ -13,6 +13,69 @@
   function baseCall(c){return String(c||'').toUpperCase().replace(/-@$/,'').split('/')[0];}
   function rosterMap(roster){var m={};(roster||[]).forEach(function(r){m[r[0]]={fpn:r[1],name:r[2],state:r[3]};});return m;}
   function fpOf(call,map){return map[baseCall(call)]||null;}
+  // ---- clubs / themes ----
+  // Name text only — no club logos. Only Flying Pigs ships a roster; other
+  // clubs match the visitor's own pasted callsign list + comment mentions.
+  var CLUBS=[
+    {id:'fp',name:'Flying Pigs QRP Club',short:'Flying Pigs',mark:'FP',badge:'FP',
+     tag:'hear the spots',keywords:['W8PIG'],roster:true},
+    {id:'skcc',name:'Straight Key Century Club',short:'SKCC',mark:'SKCC',badge:'SKCC',
+     tag:'straight key spots, keyed',keywords:['SKCC']},
+    {id:'licw',name:'Long Island CW Club',short:'Long Island CW',mark:'LICW',badge:'LICW',
+     tag:'spots from the Island, in CW',keywords:['LICW','LONG ISLAND CW']},
+    {id:'cwi',name:'CW Innovations',short:'CWI',mark:'CWI',badge:'CWI',
+     tag:'spots, keyed the innovative way',keywords:['CWI','CW INNOVATIONS']},
+    {id:'naqcc',name:'North American QRP CW Club',short:'NAQCC',mark:'NAQCC',badge:'NAQCC',
+     tag:'QRP spots in CW',keywords:['NAQCC']},
+    {id:'fists',name:'FISTS CW Club',short:'FISTS',mark:'FISTS',badge:'FISTS',
+     tag:'accuracy transcends speed',keywords:['FISTS']},
+    {id:'qrp-arci',name:'QRP Amateur Radio Club International',short:'QRP ARCI',mark:'ARCI',badge:'QRP ARCI',
+     tag:'QRP spots, keyed',keywords:['QRP ARCI','ARCI']},
+    {id:'generic',name:'Generic CW',short:'Generic CW',mark:'CW',badge:'CW',
+     tag:'hear the spots',keywords:[]}
+  ];
+  function clubById(id){
+    for(var i=0;i<CLUBS.length;i++)if(CLUBS[i].id===id)return CLUBS[i];
+    return CLUBS[0];
+  }
+  function parseCallsigns(text){
+    var seen={},out=[];
+    String(text||'').toUpperCase().split(/[\s,;]+/).forEach(function(t){
+      var c=baseCall(t.replace(/[^A-Z0-9/]/g,''));
+      if(c.length<3||c.length>12)return;
+      if(!/[A-Z]/.test(c)||!/[0-9]/.test(c))return; // a callsign has both
+      if(seen[c])return; seen[c]=1; out.push(c);
+    });
+    return out;
+  }
+  function commentMentionsClub(comment,club){
+    var text=' '+String(comment||'').toUpperCase()+' ';
+    return club.keywords.some(function(k){
+      var re=new RegExp('[^A-Z0-9]'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[^A-Z0-9]');
+      return re.test(text);
+    });
+  }
+  // ctx: {map: FP roster map, myCalls: [callsigns]}. Returns null or
+  // {via:'roster'|'list'|'comment', fp: roster entry or null}.
+  function clubMatch(spot,clubId,ctx){
+    var club=clubById(clubId); ctx=ctx||{};
+    if(club.id==='generic')return null;
+    if(club.roster){var fp=fpOf(spot.dxcall,ctx.map||{});
+      if(fp)return{via:'roster',fp:fp};}
+    var mine=ctx.myCalls||[];
+    if(mine.indexOf(baseCall(spot.dxcall))>=0)return{via:'list',fp:null};
+    if(club.keywords.length&&commentMentionsClub(spot.comment,club))
+      return{via:'comment',fp:null};
+    return null;
+  }
+  // Club-only filter needs something to match against: the FP roster, or
+  // the visitor's own list for other clubs. Generic CW has no club filter.
+  function clubFilterAvailable(clubId,myCalls){
+    var club=clubById(clubId);
+    if(club.roster)return true;
+    if(club.id==='generic')return false;
+    return !!(myCalls&&myCalls.length);
+  }
   function keyText(spot){
     // "AC9HP 7030.5 CW" — freq as sent, trailing .0 dropped
     var f=String(spot.freq); if(/\.0$/.test(f))f=f.slice(0,-2);
@@ -27,7 +90,8 @@
   }
   function filterSpots(spots,f,map){
     return spots.filter(function(s){
-      if(f.fpOnly&&!fpOf(s.dxcall,map))return false;
+      if(f.clubOnly&&!clubMatch(s,f.club||'fp',{map:map,myCalls:f.myCalls}))return false;
+      if(f.fpOnly&&!fpOf(s.dxcall,map))return false; // legacy setting
       if(f.bands&&f.bands.length&&f.bands.indexOf(s.band)<0)return false;
       if(f.modes&&f.modes.length&&f.modes.indexOf(s.mode)<0)return false;
       if(f.search){var q=f.search.toLowerCase(),fp=fpOf(s.dxcall,map);
@@ -48,29 +112,73 @@
       time:(now||Date.now())-(+s.age||0)*1000,source:'RBN'};}).filter(function(s){return s.dxcall&&s.freq;});
   }
   var pure={bandOf:bandOf,normMode:normMode,baseCall:baseCall,rosterMap:rosterMap,fpOf:fpOf,keyText:keyText,
-    dedupeKey:dedupeKey,mergeSpots:mergeSpots,filterSpots:filterSpots,normalizeCluster:normalizeCluster,normalizeRbn:normalizeRbn};
+    dedupeKey:dedupeKey,mergeSpots:mergeSpots,filterSpots:filterSpots,normalizeCluster:normalizeCluster,normalizeRbn:normalizeRbn,
+    CLUBS:CLUBS,clubById:clubById,parseCallsigns:parseCallsigns,commentMentionsClub:commentMentionsClub,
+    clubMatch:clubMatch,clubFilterAvailable:clubFilterAvailable};
   global.CWSpotPure=pure;
   if(typeof module!=='undefined'&&module.exports){module.exports=pure;return;}
 
   // ---- browser app ----
   var map=rosterMap(global.CWSPOT_ROSTER||[]);
   var LS='cwspot_settings_v1';
-  var settings={wpm:18,pitch:600,volume:0.5,muted:false,playNew:false,fpOnly:false,bands:[],modes:[],theme:'light'};
+  var settings={wpm:18,pitch:600,volume:0.5,muted:false,playNew:false,clubOnly:false,
+    bands:[],modes:[],theme:'light',club:'fp',clubCalls:{}};
   try{Object.assign(settings,JSON.parse(localStorage.getItem(LS)||'{}'));}catch(e){}
+  if(settings.fpOnly&&!settings.clubOnly)settings.clubOnly=true; // migrate v1
+  delete settings.fpOnly;
+  if(!settings.clubCalls||typeof settings.clubCalls!=='object')settings.clubCalls={};
   function save(){try{localStorage.setItem(LS,JSON.stringify(settings));}catch(e){}}
   var spots=[],revealed={},playingKey=null,queue=[],knownKeys={},firstLoad=true;
   var $=function(id){return document.getElementById(id);};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function age(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'now':m+'m ago';}
-  function filters(){return{fpOnly:settings.fpOnly,bands:settings.bands,modes:settings.modes,search:$('search').value.trim()};}
+  function myCalls(){return parseCallsigns(settings.clubCalls[settings.club]||'');}
+  function filters(){return{clubOnly:settings.clubOnly,club:settings.club,myCalls:myCalls(),
+    bands:settings.bands,modes:settings.modes,search:$('search').value.trim()};}
+  function applyClub(){
+    var club=clubById(settings.club),mine=myCalls();
+    var avail=clubFilterAvailable(club.id,mine);
+    if(!avail)settings.clubOnly=false;
+    document.documentElement.dataset.club=club.id;
+    document.title='CWSpot — '+club.short;
+    $('clubTitle').textContent='CWSpot — '+club.short;
+    $('clubTag').textContent=club.tag;
+    $('clubLogo').hidden=club.id!=='fp';
+    $('clubMark').hidden=club.id==='fp';
+    $('clubMark').textContent=club.mark;
+    $('clubSelect').value=club.id;
+    $('clubOnly').checked=settings.clubOnly;
+    $('clubOnly').disabled=!avail;
+    $('clubOnlyLabel').textContent=club.short+' only';
+    $('search').placeholder=club.id==='fp'?'Search call, FP#, state, comment…':'Search call, comment…';
+    $('clubSettingsSummary').textContent='My '+club.short+' callsigns';
+    if($('clubCalls').value!==(settings.clubCalls[club.id]||''))
+      $('clubCalls').value=settings.clubCalls[club.id]||'';
+    $('clubCalls').disabled=!!club.roster||club.id==='generic';
+    $('clubCallsHint').textContent=club.roster
+      ? 'The Flying Pigs roster is built in — the club filter just works.'
+      : club.id==='generic'
+      ? 'Generic CW theme: no club filter. Pick a club above to use one.'
+      : avail
+      ? 'Club filter is on: your list below, plus spots whose comment mentions '+club.badge+'.'
+      : 'Paste '+club.short+' member callsigns to enable the “'+club.short+' only” filter. No roster is built in for this club.';
+    $('clubCallsCount').textContent=mine.length?mine.length+' callsign'+(mine.length===1?'':'s')+' saved for '+club.short+'. ':'';
+    $('footerClub').textContent=club.id==='fp'
+      ? 'Graphics by Tess K3TEA FP#-5173 · Flying Pigs QRP Club W8PIG'
+      : club.name+' theme — name only, not affiliated. Club callsign lists stay in your browser.';
+  }
   function render(){
-    var list=filterSpots(spots,filters(),map);
-    $('count').textContent=list.length+' spots'+(settings.fpOnly?' · Flying Pigs only':'');
+    var list=filterSpots(spots,filters(),map),club=clubById(settings.club),mine=myCalls();
+    $('count').textContent=list.length+' spots'+(settings.clubOnly?' · '+club.short+' only':'');
     $('list').innerHTML=list.map(function(s){
-      var k=dedupeKey(s),fp=fpOf(s.dxcall,map),open=revealed[k];
+      var k=dedupeKey(s),open=revealed[k];
+      var m=clubMatch(s,club.id,{map:map,myCalls:mine});
+      var badge='';
+      if(m&&m.fp)badge='<span class="fp-badge">FP '+m.fp.fpn+' · '+esc(m.fp.name)+' '+esc(m.fp.state)+'</span> ';
+      else if(m)badge='<span class="club-badge">'+esc(club.badge)+(m.via==='comment'?' · comment':' · your list')+'</span> ';
       var head=open?('<strong>'+esc(s.dxcall)+'</strong> <span class="freq">'+esc(s.freq)+'</span> <span class="mode">'+esc(s.mode)+'</span>')
                    :'<span class="hidden-text" aria-label="hidden until played">✳ ✳ ✳</span>';
-      var rest=open?('<div class="rest">'+(fp?'<span class="fp-badge">FP '+fp.fpn+' · '+esc(fp.name)+' '+esc(fp.state)+'</span> ':'')+
+      var rest=open?('<div class="rest">'+badge+
         esc(s.band)+' · de '+esc(s.spotter)+' · '+age(s.time)+' · '+esc(s.source)+'</div>'):'';
       return '<li class="spot'+(playingKey===k?' playing':'')+'" data-key="'+esc(k)+'">'+
         '<div class="row"><button class="play" data-act="play" title="Play in CW">▶</button>'+
@@ -119,10 +227,14 @@
     document.documentElement.dataset.theme=settings.theme;
     chips('bands',['160M','80M','60M','40M','30M','20M','17M','15M','12M','10M','6M'],'bands');
     chips('modes',['CW','SSB','FT8','FT4','RTTY'],'modes');
-    $('fpOnly').checked=settings.fpOnly; $('playNew').checked=settings.playNew;
+    $('playNew').checked=settings.playNew;
     $('wpm').value=settings.wpm; $('wpmVal').textContent=settings.wpm+' WPM';
     $('pitch').value=settings.pitch; $('volume').value=settings.volume; $('mute').checked=settings.muted;
-    $('fpOnly').addEventListener('change',function(){settings.fpOnly=this.checked;save();render();});
+    applyClub();
+    $('clubSelect').addEventListener('change',function(){settings.club=this.value;save();applyClub();render();});
+    $('clubOnly').addEventListener('change',function(){settings.clubOnly=this.checked;save();render();});
+    $('clubCalls').addEventListener('input',function(){
+      settings.clubCalls[settings.club]=this.value;save();applyClub();render();});
     $('playNew').addEventListener('change',function(){settings.playNew=this.checked;save();});
     $('search').addEventListener('input',render);
     $('wpm').addEventListener('input',function(){settings.wpm=+this.value;$('wpmVal').textContent=settings.wpm+' WPM';save();});

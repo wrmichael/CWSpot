@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-club="fp">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,13 +9,26 @@
 </head>
 <body>
 <header>
-  <img src="assets/flying-pigs-logo.svg" alt="" class="logo">
-  <h1>CWSpot</h1><span class="tag">hear the spots</span><span class="spacer"></span>
+  <img src="assets/flying-pigs-logo.svg" alt="" class="logo" id="clubLogo">
+  <span class="club-mark" id="clubMark" hidden>FP</span>
+  <h1 id="clubTitle">CWSpot — Flying Pigs</h1><span class="tag" id="clubTag">hear the spots</span><span class="spacer"></span>
+  <label class="club-select">Club
+    <select id="clubSelect" title="Choose your CW club theme">
+      <option value="fp">Flying Pigs</option>
+      <option value="skcc">SKCC</option>
+      <option value="licw">Long Island CW Club</option>
+      <option value="cwi">CW Innovations (CWI)</option>
+      <option value="naqcc">NAQCC</option>
+      <option value="fists">FISTS</option>
+      <option value="qrp-arci">QRP ARCI</option>
+      <option value="generic">Generic CW</option>
+    </select>
+  </label>
   <button id="refresh" class="mini" title="Refresh now">↻</button>
   <button id="theme" class="mini" title="Light/dark">◐</button>
 </header>
 <section class="controls">
-  <label class="toggle"><input type="checkbox" id="fpOnly"> Flying Pigs only</label>
+  <label class="toggle"><input type="checkbox" id="clubOnly"> <span id="clubOnlyLabel">Flying Pigs only</span></label>
   <label class="toggle"><input type="checkbox" id="playNew"> Play new spots</label>
   <input id="search" type="search" placeholder="Search call, FP#, state, comment…">
   <div id="bands" class="chips" aria-label="Band filter"></div>
@@ -27,6 +40,13 @@
     <label class="toggle"><input type="checkbox" id="mute"> Mute</label>
     <button id="stop" class="mini">■ Stop</button>
   </div>
+  <details class="club-settings" id="clubSettings">
+    <summary id="clubSettingsSummary">My club callsigns</summary>
+    <p class="hint" id="clubCallsHint"></p>
+    <textarea id="clubCalls" rows="4" spellcheck="false"
+      placeholder="Paste callsigns, one per line or comma-separated — e.g. AC9HP, W8PIG"></textarea>
+    <p class="hint"><span id="clubCallsCount"></span> Stored only in this browser, separately for each club. Spots whose comment mentions the club (e.g. “SKCC”) also count as club spots.</p>
+  </details>
   <p class="hint">Call, frequency and mode stay hidden until you play the spot in CW — or tap Show. Comments are plain text.</p>
 </section>
 <p id="count"></p>
@@ -34,7 +54,7 @@
 <footer>
   <p id="status">Loading spots…</p>
   <p>Spot data: <a href="https://www.hamqth.com/">HamQTH</a> DX cluster + Reverse Beacon Network. Nothing is stored on a server — settings live in your browser.</p>
-  <p>Graphics by Tess K3TEA FP#-5173 · Flying Pigs QRP Club W8PIG</p>
+  <p id="footerClub">Graphics by Tess K3TEA FP#-5173 · Flying Pigs QRP Club W8PIG</p>
 </footer>
 <script src="assets/roster.js"></script>
 <script src="assets/morse.js"></script>

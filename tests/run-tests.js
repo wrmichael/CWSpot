@@ -35,4 +35,26 @@ const c=pure.normalizeCluster({spots:[{dxcall:'ac9hp',spotter:'w8pig',freq:7030.
 ok(c[0].dxcall==='AC9HP'&&c[0].band==='40M'&&c[0].source==='Cluster','cluster norm');
 const r=pure.normalizeRbn({spots:[{dxcall:'AC9HP',freq:7030.5,mode:'CW',age:60,skimmers:[{call:'K1ABC',snr:5},{call:'N0CALL',snr:12}]}]},1000000);
 ok(r[0].spotter==='N0CALL'&&r[0].time===940000,'rbn best skimmer');
+// clubs / themes
+ok(pure.CLUBS.map(c=>c.id).join(',')==='fp,skcc,licw,cwi,naqcc,fists,qrp-arci,generic','club list');
+ok(pure.clubById('skcc').short==='SKCC'&&pure.clubById('nope').id==='fp','club fallback to FP');
+ok(pure.parseCallsigns('ac9hp, W8PIG\nK1ABC/P; junk 12345 AC9HP').join(',')==='AC9HP,W8PIG,K1ABC','parse callsigns dedupe/portable/junk');
+ok(pure.parseCallsigns('').length===0,'parse empty');
+const skSpot={dxcall:'K1ABC',freq:7030,mode:'CW',time:1,spotter:'N0CALL',band:'40M',comment:'SKCC 12345C'};
+const plainSpot={dxcall:'K2XYZ',freq:7031,mode:'CW',time:2,spotter:'N0CALL',band:'40M',comment:'CQ'};
+ok(pure.clubMatch(a,'fp',{map}).via==='roster','FP roster match');
+ok(!pure.clubMatch(skSpot,'fp',{map}),'FP no match nonmember');
+ok(pure.clubMatch(skSpot,'skcc',{myCalls:[]}).via==='comment','SKCC comment match');
+ok(pure.clubMatch({...plainSpot,comment:'skcc'},'skcc',{}).via==='comment','comment case-insensitive');
+ok(!pure.clubMatch({...plainSpot,comment:'SKCCX'},'skcc',{}),'keyword needs word boundary');
+ok(pure.clubMatch({...plainSpot,dxcall:'K2XYZ/P'},'licw',{myCalls:['K2XYZ']}).via==='list','my list portable match');
+ok(!pure.clubMatch(plainSpot,'naqcc',{myCalls:['K1ABC']}),'no list/comment no match');
+ok(pure.clubMatch({...plainSpot,comment:'QRP ARCI net'},'qrp-arci',{}).via==='comment','ARCI comment');
+ok(!pure.clubMatch(plainSpot,'generic',{myCalls:['K2XYZ']}),'generic never club-matches');
+ok(pure.clubFilterAvailable('fp',[])===true,'FP filter always available');
+ok(pure.clubFilterAvailable('skcc',[])===false,'SKCC filter needs list');
+ok(pure.clubFilterAvailable('skcc',['K1ABC'])===true,'SKCC filter with list');
+ok(pure.clubFilterAvailable('generic',['K1ABC'])===false,'generic no club filter');
+ok(pure.filterSpots([skSpot,plainSpot],{clubOnly:true,club:'skcc',myCalls:['K2XYZ']},map).length===2,'club filter list+comment');
+ok(pure.filterSpots([a,skSpot],{clubOnly:true,club:'fp',myCalls:[]},map).length===1,'club filter FP roster');
 console.log('CWSpot tests: '+n+' passed');
