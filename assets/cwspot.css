@@ -1,0 +1,26 @@
+:root{--bg:#faf6ec;--panel:#fffdf6;--ink:#2b2118;--muted:#7a6a58;--accent:#8a5a2b;--chip:#efe4cf;--on:#8a5a2b;--border:#e2d5bd}
+[data-theme=dark]{--bg:#171310;--panel:#221c16;--ink:#f0e6d6;--muted:#b3a28a;--accent:#d9a45b;--chip:#33291d;--on:#d9a45b;--border:#3d3225}
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;border-bottom:2px solid var(--border)}
+.logo{height:34px}h1{font-size:1.3rem;margin:0}.tag{color:var(--muted);font-style:italic}.spacer{flex:1}
+.controls{padding:.5rem .8rem;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#search{flex:1;min-width:160px;padding:.35rem;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:.25rem;width:100%}
+.chip{border:1px solid var(--border);background:var(--chip);color:var(--ink);border-radius:999px;padding:.15rem .55rem;cursor:pointer;font:inherit;font-size:.85rem}
+.chip.on{background:var(--on);color:#fff}
+.sliders{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;width:100%;font-size:.9rem}
+.hint{width:100%;margin:.1rem 0;color:var(--muted);font-size:.85rem}
+#count{padding:.3rem .8rem;margin:0;color:var(--muted)}
+#list{list-style:none;margin:0;padding:0 .5rem}
+.spot{background:var(--panel);border:1px solid var(--border);border-radius:8px;margin:.35rem 0;padding:.4rem .6rem}
+.spot.playing{outline:2px solid var(--accent)}
+.row{display:flex;gap:.6rem;align-items:center}.main{flex:1;min-width:0}
+.play{font-size:1.1rem;width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid var(--border);background:var(--chip);color:var(--ink);cursor:pointer}
+.mini{border:1px solid var(--border);background:var(--chip);color:var(--ink);border-radius:6px;padding:.3rem .55rem;cursor:pointer;font:inherit}
+.hidden-text{letter-spacing:.3em;color:var(--muted)}
+.freq{font-weight:bold}.mode{color:var(--accent);font-weight:bold}
+.comment{color:var(--muted);font-size:.9rem;white-space:pre-wrap;word-break:break-word}
+.rest{font-size:.9rem;margin-top:.2rem}.fp-badge{background:var(--chip);border-radius:6px;padding:.05rem .4rem}
+.empty{padding:1rem;color:var(--muted)}
+footer{padding:.6rem .8rem;color:var(--muted);font-size:.85rem}
+footer a{color:var(--accent)}

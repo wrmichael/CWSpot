@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CWSpot — DX spots in Morse</title>
+<link rel="icon" href="assets/flying-pigs-logo.svg">
+<link rel="stylesheet" href="assets/cwspot.css">
+</head>
+<body>
+<header>
+  <img src="assets/flying-pigs-logo.svg" alt="" class="logo">
+  <h1>CWSpot</h1><span class="tag">hear the spots</span><span class="spacer"></span>
+  <button id="refresh" class="mini" title="Refresh now">↻</button>
+  <button id="theme" class="mini" title="Light/dark">◐</button>
+</header>
+<section class="controls">
+  <label class="toggle"><input type="checkbox" id="fpOnly"> Flying Pigs only</label>
+  <label class="toggle"><input type="checkbox" id="playNew"> Play new spots</label>
+  <input id="search" type="search" placeholder="Search call, FP#, state, comment…">
+  <div id="bands" class="chips" aria-label="Band filter"></div>
+  <div id="modes" class="chips" aria-label="Mode filter"></div>
+  <div class="sliders">
+    <label>Speed <input id="wpm" type="range" min="5" max="40" step="1"> <span id="wpmVal"></span></label>
+    <label>Pitch <input id="pitch" type="range" min="300" max="1000" step="10"></label>
+    <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05"></label>
+    <label class="toggle"><input type="checkbox" id="mute"> Mute</label>
+    <button id="stop" class="mini">■ Stop</button>
+  </div>
+  <p class="hint">Call, frequency and mode stay hidden until you play the spot in CW — or tap Show. Comments are plain text.</p>
+</section>
+<p id="count"></p>
+<ul id="list"></ul>
+<footer>
+  <p id="status">Loading spots…</p>
+  <p>Spot data: <a href="https://www.hamqth.com/">HamQTH</a> DX cluster + Reverse Beacon Network. Nothing is stored on a server — settings live in your browser.</p>
+  <p>Graphics by Tess K3TEA FP#-5173 · Flying Pigs QRP Club W8PIG</p>
+</footer>
+<script src="assets/roster.js"></script>
+<script src="assets/morse.js"></script>
+<script src="assets/cwspot.js"></script>
+</body>
+</html>
